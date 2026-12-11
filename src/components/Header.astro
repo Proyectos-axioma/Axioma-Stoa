@@ -1,83 +1,134 @@
 ---
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, TEMA_CLARO, TEMA_OSCURO } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 import { Icon } from 'astro-icon/components';
 ---
 
 <header>
-    <div class="navbar shadow-lg">
-        <div class="navbar-start w-auto px-1">
-            <div class="drawer w-auto z-50">
-                <input id="my-drawer-5" type="checkbox" class="drawer-toggle" />
-<!-- Icono de menú -->
-                <div class="drawer-content">
-                    <label for="my-drawer-5" class="drawer-button btn btn-square btn-ghost">
-                        <Icon name="tabler:align-justified" class="w-6 h-6 stroke-2" />
-                    </label>
-                </div>
-                <div class="drawer-side">
-                    <label for="my-drawer-5" aria-label="close sidebar" class="drawer-overlay"></label>
-<!--Opciones del drawer -->
-                    <ul class="menu bg-base-200 min-h-full w-80 p-4 text-xl">
-                        <div class="my-6 flex w-full font-semibold gap-2">
-                            <Icon name="tabler:writing-filled" class="w-6 h-6 stroke-2" />  {SITE_TITLE}
-                        </div>
-                        <li><HeaderLink href="/">Inicio</HeaderLink></li>
-                        <li><HeaderLink href="/blog">Blog</HeaderLink></li>
-                        <li><HeaderLink href="/nosotros">Sobre nosotros</HeaderLink></li>
-                        <li><HeaderLink href="/contacto">Contacto</HeaderLink></li>
-                    </ul>
-                </div>
-            </div>
-<!-- Logo y nombre del sitio -->
-            <div class="px-1">
-                <a href="/" class="btn btn-ghost text-2xl">
-                    <Icon name="tabler:writing-filled" class="w-6 h-6 stroke-2" />  {SITE_TITLE}
-                </a>
-            </div>
-        </div>
-        <div class="navbar-end flex-1 px-4 justify-end">
-<!--Botón para cambiar de temas -->
-            <label class="swap swap-rotate btn btn-ghost btn-circle">
-                <input type="checkbox" id="theme-toggle" />
-                <Icon name="tabler:sun-filled" class="w-6 h-6 stroke-2 text-yellow-500 swap-off" />
-                <Icon name="tabler:moon-filled" class="w-6 h-6 stroke-2 text-blue-300 swap-on" />
-            </label>
-        </div>
-    </div>
+	<div class="navbar bg-base-100 shadow-lg">
+		<div class="navbar-start w-auto px-1">
+			<div class="drawer w-auto z-50">
+				<input
+					id="my-drawer-5"
+					type="checkbox"
+					class="drawer-toggle"
+					aria-label="Alternar menú de navegación"
+				/>
+				<!-- Icono de menú -->
+				<div class="drawer-content">
+					<label
+						for="my-drawer-5"
+						aria-label="Abrir menú de navegación"
+						class="drawer-button btn btn-square btn-ghost"
+					>
+						<Icon name="tabler:align-justified" class="w-6 h-6 stroke-2" aria-hidden="true" />
+					</label>
+				</div>
+				<div class="drawer-side">
+					<label for="my-drawer-5" aria-label="Cerrar menú lateral" class="drawer-overlay"></label>
+					<!-- Opciones del drawer -->
+					<aside class="bg-base-200 min-h-full w-72 max-w-[85vw] sm:w-80 p-4 text-xl">
+						<div class="my-4 flex items-center justify-between gap-2">
+							<div class="flex items-center font-semibold gap-2 min-w-0">
+								<Icon name="tabler:writing-filled" class="w-6 h-6 stroke-2 shrink-0" aria-hidden="true" />
+								<span class="truncate">{SITE_TITLE}</span>
+							</div>
+							<button
+								type="button"
+								id="btn-cerrar-drawer"
+								class="btn btn-sm btn-circle btn-ghost shrink-0"
+								aria-label="Cerrar menú de navegación"
+							>
+								<Icon name="tabler:x" class="w-5 h-5" aria-hidden="true" />
+							</button>
+						</div>
+						<nav aria-label="Navegación principal">
+							<ul id="drawer-nav-links" class="menu w-full p-0 text-xl py-2">
+								<li><HeaderLink href="/">Inicio</HeaderLink></li>
+								<li><HeaderLink href="/blog">Blog</HeaderLink></li>
+								<li><HeaderLink href="/nosotros">Sobre nosotros</HeaderLink></li>
+								<li><HeaderLink href="/contacto">Contacto</HeaderLink></li>
+							</ul>
+						</nav>
+					</aside>
+				</div>
+			</div>
+			<!-- Logo y nombre del sitio -->
+			<div class="px-1">
+				<a href="/" class="btn btn-ghost text-2xl" aria-label={`Ir al inicio de ${SITE_TITLE}`}>
+					<Icon name="tabler:writing-filled" class="w-6 h-6 stroke-2" aria-hidden="true" />
+					{SITE_TITLE}
+				</a>
+			</div>
+		</div>
+		<div class="navbar-end flex-1 px-4 justify-end">
+			<!-- Botón para cambiar de temas -->
+			<label class="swap swap-rotate btn btn-ghost btn-circle">
+				<input
+					type="checkbox"
+					id="theme-toggle"
+					aria-label="Cambiar entre tema claro y oscuro"
+				/>
+				<Icon name="tabler:sun-filled" class="w-6 h-6 stroke-2 text-yellow-500 swap-off" aria-hidden="true" />
+				<Icon name="tabler:moon-filled" class="w-6 h-6 stroke-2 text-blue-300 swap-on" aria-hidden="true" />
+			</label>
+		</div>
+	</div>
 </header>
-<script is:inline>
-//Temas
-    const TEMA_CLARO = 'lofi';
-    const TEMA_OSCURO = 'black';
-  
-    const themeToggle = document.getElementById('theme-toggle');
-    const htmlElement = document.documentElement;
+<script is:inline data-tema-claro={TEMA_CLARO} data-tema-oscuro={TEMA_OSCURO}>
+	(function () {
+		const scriptEl = document.currentScript;
+		const temaClaro = scriptEl?.getAttribute('data-tema-claro') || 'lofi';
+		const temaOscuro = scriptEl?.getAttribute('data-tema-oscuro') || 'black';
 
-//Lectura del sistema y sus preferencias de tema
-    const temaGuardado = localStorage.getItem('preferencia-tema');
-    const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+		const themeToggle = document.getElementById('theme-toggle');
+		const htmlElement = document.documentElement;
 
-//Aplicamos tema
-    const aplicarTema = (esOscuro) => {
-        htmlElement.setAttribute('data-theme', esOscuro ? TEMA_OSCURO : TEMA_CLARO);
-        if (themeToggle) themeToggle.checked = esOscuro;
-    };
+		// Lectura segura de preferencias de tema
+		let temaGuardado = null;
+		try {
+			temaGuardado = localStorage.getItem('preferencia-tema');
+		} catch (e) {}
+		const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-//Se decide el tema a cargar
-    if (temaGuardado === 'oscuro' || (!temaGuardado && sistemaOscuro)) {
-        aplicarTema(true);
-    }
-    else {
-        aplicarTema(false);
-    }
+		// Aplicamos tema y clase .dark sincronizada con Tailwind v4
+		const aplicarTema = (esOscuro) => {
+			htmlElement.setAttribute('data-theme', esOscuro ? temaOscuro : temaClaro);
+			htmlElement.classList.toggle('dark', esOscuro);
+			if (themeToggle) themeToggle.checked = esOscuro;
+		};
 
-//Leemos el botón
-    if (themeToggle) {
-        themeToggle.addEventListener('change', (e) => {
-            const activarOscuro = e.target.checked;
-            aplicarTema(activarOscuro);
-            localStorage.setItem('preferencia-tema', activarOscuro ? 'oscuro' : 'claro');
-        });
-    }
+		aplicarTema(temaGuardado === 'oscuro' || (!temaGuardado && sistemaOscuro));
+
+		// Escuchamos el interruptor de tema
+		if (themeToggle) {
+			themeToggle.addEventListener('change', (e) => {
+				const activarOscuro = e.target.checked;
+				aplicarTema(activarOscuro);
+				try {
+					localStorage.setItem('preferencia-tema', activarOscuro ? 'oscuro' : 'claro');
+				} catch (err) {}
+			});
+		}
+
+		// Cerrar drawer automáticamente al elegir un enlace, pulsar X o presionar Escape
+		const drawerToggle = document.getElementById('my-drawer-5');
+		const drawerLinks = document.querySelectorAll('#drawer-nav-links a');
+		const btnCerrarDrawer = document.getElementById('btn-cerrar-drawer');
+		if (drawerToggle) {
+			drawerLinks.forEach((link) => {
+				link.addEventListener('click', () => {
+					drawerToggle.checked = false;
+				});
+			});
+			btnCerrarDrawer?.addEventListener('click', () => {
+				drawerToggle.checked = false;
+			});
+			document.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape' && drawerToggle.checked) {
+					drawerToggle.checked = false;
+				}
+			});
+		}
+	})();
 </script>

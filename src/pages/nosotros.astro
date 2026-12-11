@@ -1,47 +1,81 @@
 ---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import { Icon } from 'astro-icon/components';
 import Layout from '../layouts/Layout.astro';
 import { SITE_TITLE } from '../consts';
+import { MAPA_ICONOS_PILARES } from '../data/sobreNosotros';
+
+const entrada = await getEntry('sobreNosotros', 'sobre-nosotros');
+const renderizado = entrada ? await render(entrada) : null;
+const Content = renderizado?.Content;
+
+const titulo = entrada?.data.titulo || 'Nuestra Historia';
+const subtitulo = entrada?.data.subtitulo || '';
+const imagen = entrada?.data.imagen;
+const textoAlt = entrada?.data.textoAlternativoImagen || titulo;
+const pilares = (entrada?.data.pilares ?? []).filter((p) => p.titulo || p.descripcion);
+
+const gridPilares =
+	pilares.length === 1
+		? 'grid-cols-1 max-w-md mx-auto'
+		: pilares.length === 2
+			? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
+			: 'grid-cols-1 md:grid-cols-3';
 ---
-<Layout title={`Sobre Nosotros | ${SITE_TITLE}`} description="Conoce más sobre la historia, propósito y línea editorial de nuestro blog.">
-	<main class="container mx-auto px-4 py-12 max-w-6xl">
+<Layout
+	title={`Sobre Nosotros | ${SITE_TITLE}`}
+	description={subtitulo || 'Conoce más sobre la historia, propósito y línea editorial de nuestro blog.'}
+	image={imagen}
+>
+	<main id="contenido-principal" class="container mx-auto px-4 py-12 max-w-6xl">
 		<div class="text-center mb-16">
-			<h1 class="text-4xl md:text-6xl font-extrabold mb-4">Nuestra Historia</h1>
-			<p class="text-lg opacity-70 max-w-2xl mx-auto">
-				{SITE_TITLE} nació de una idea simple: crear un espacio de lectura claro y sin distracciones para compartir artículos, análisis y conocimiento con personas curiosas.
-			</p>
+			<h1 class="text-4xl md:text-6xl font-extrabold mb-4">{titulo}</h1>
+			{subtitulo && (
+				<p class="text-lg opacity-70 max-w-2xl mx-auto whitespace-pre-line">
+					{subtitulo}
+				</p>
+			)}
 		</div>
-<!-- Sección Imagen + Texto -->
-	    <div class="flex flex-col md:flex-row items-center gap-12 mb-20">
-			<div class="w-full md:w-1/2">
-<!-- Reemplaza el src con una imagen genérica o usa un div con bg-base-200 -->
-		        <div class="w-full aspect-[4/3] bg-base-200 rounded-3xl overflow-hidden shadow-xl flex items-center justify-center p-6 text-center">
-        		    <span class="opacity-50">[Imagen del autor, redacción o equipo editorial]</span>
-        		</div>
-      		</div>
-      		<div class="w-full md:w-1/2 prose prose-lg text-base-content">
-        		<h2>¿Quiénes somos?</h2>
-		        <p>
-					Somos un espacio editorial apasionado por <strong>[Temática del blog, ej: la tecnología / la filosofía / la divulgación]</strong>. Nuestro objetivo es publicar artículos profundos, guías prácticas y reflexiones que aporten valor real a nuestros lectores.
-        		</p>
-		        <p>
-					Investigamos y redactamos cada entrada con dedicación para garantizar que cada publicación que lees cumpla con los más altos estándares de claridad y rigor.
-        		</p>
-      		</div>
-    	</div>
-<!-- Valores Editoriales -->
-	    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-			<div class="bg-base-200 p-8 rounded-2xl">
-        		<h3 class="text-2xl font-bold mb-3">Rigor Editorial</h3>
-        		<p class="opacity-70">Fuentes verificadas, investigación cuidadosa y redacción clara en cada artículo publicado.</p>
+		<!-- Sección Imagen + Texto -->
+		{imagen ? (
+			<div class="flex flex-col md:flex-row items-center gap-12 mb-20">
+				<div class="w-full md:w-1/2">
+					<div class="w-full aspect-[4/3] bg-base-200 rounded-3xl overflow-hidden shadow-xl flex items-center justify-center border border-base-300">
+						<Image
+							src={imagen}
+							alt={textoAlt}
+							width={800}
+							height={600}
+							loading="eager"
+							class="w-full h-full object-cover"
+						/>
+					</div>
+				</div>
+				<div class="w-full md:w-1/2 prose prose-lg text-base-content">
+					{Content && <Content />}
+				</div>
 			</div>
-			<div class="bg-base-200 p-8 rounded-2xl">
-        		<h3 class="text-2xl font-bold mb-3">Comunidad</h3>
-        		<p class="opacity-70">Un canal abierto al diálogo, la retroalimentación y el aprendizaje continuo con nuestros lectores.</p>
+		) : (
+			Content && (
+				<div class="prose prose-lg text-base-content max-w-4xl mx-auto mb-16">
+					<Content />
+				</div>
+			)
+		)}
+		<!-- Valores Editoriales -->
+		{pilares.length > 0 && (
+			<div class:list={['grid gap-8 text-center', gridPilares]}>
+				{pilares.map((pilar) => (
+					<div class="bg-base-200 p-8 rounded-2xl border border-base-300">
+						<div class="w-12 h-12 bg-primary/15 text-primary rounded-xl flex items-center justify-center mx-auto mb-4">
+							<Icon name={MAPA_ICONOS_PILARES[pilar.icono] ?? 'tabler:book'} class="w-7 h-7" aria-hidden="true" />
+						</div>
+						{pilar.titulo && <h2 class="text-2xl font-bold mb-3">{pilar.titulo}</h2>}
+						{pilar.descripcion && <p class="opacity-70 whitespace-pre-line">{pilar.descripcion}</p>}
+					</div>
+				))}
 			</div>
-			<div class="bg-base-200 p-8 rounded-2xl">
-        		<h3 class="text-2xl font-bold mb-3">Divulgación</h3>
-        		<p class="opacity-70">Exploramos constantemente nuevas ideas y tendencias para explicarlas de forma accesible.</p>
-      		</div>
-    	</div>
+		)}
 	</main>
 </Layout>

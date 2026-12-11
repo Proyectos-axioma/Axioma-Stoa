@@ -1,5 +1,5 @@
 {
-  "name": "popular-pegasi",
+  "name": "axioma-stoa",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "astro check",
     "astro": "astro"
   },
   "dependencies": {
@@ -28,7 +29,9 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@tailwindcss/typography": "^0.5.20",
-    "daisyui": "^5.8.0"
+    "daisyui": "^5.8.0",
+    "typescript": "^6.0.3"
   }
 }

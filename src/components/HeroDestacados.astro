@@ -14,23 +14,30 @@ const destacados = posts
 ---
 
 {destacados.length > 0 && (
-	<section class="relative w-full mb-12 group/hero">
+	<section class="relative w-full mb-12 group/hero" data-hero-carousel>
 		<!-- Carrusel principal -->
 		<div
 			id="carrusel-hero"
-			class="carousel w-full scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar"
+			data-hero-track
+			role="region"
+			aria-roledescription="carrusel"
+			aria-label="Artículos destacados"
+			tabindex="0"
+			class="carousel w-full motion-safe:scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
 		>
 			{destacados.map((post: CollectionEntry<'blog'>, index: number) => {
 				const imagenHero = post.data.heroImage ?? post.data.thumbnail;
+				const HeadingTag = index === 0 ? 'h1' : 'h2';
 				return (
 					<div id={`slide-${index}`} class="carousel-item relative w-full snap-start">
 						<div class="hero min-h-[62vh] bg-base-200 pb-14 lg:pb-0 pointer-events-none">
 							<div class="hero-content flex-col lg:flex-row-reverse w-full max-w-7xl justify-between gap-8 lg:gap-12 px-4 py-10 lg:p-12 pointer-events-auto">
 								<!-- Imagen del artículo destacado -->
-								<div class="w-full max-w-md lg:max-w-xl flex-shrink-0">
+								<div class="w-full max-w-md lg:max-w-xl shrink-0">
 									<a
 										href={`/blog/${post.id}/`}
 										draggable="false"
+										aria-label={imagenHero ? undefined : `Leer ${post.data.title}`}
 										class="block rounded-2xl overflow-hidden shadow-2xl border border-base-300 bg-base-100 group"
 									>
 										{imagenHero ? (
@@ -39,12 +46,14 @@ const destacados = posts
 												alt={post.data.title}
 												width={720}
 												height={450}
+												loading={index === 0 ? 'eager' : 'lazy'}
+												fetchpriority={index === 0 ? 'high' : undefined}
 												draggable="false"
 												class="w-full aspect-[16/10] object-cover transition-transform duration-500 group-hover:scale-105"
 											/>
 										) : (
 											<div class="w-full aspect-[16/10] flex items-center justify-center bg-base-300 text-base-content/30">
-												<Icon name="tabler:article" class="w-20 h-20 stroke-1" />
+												<Icon name="tabler:article" class="w-20 h-20 stroke-1" aria-hidden="true" />
 											</div>
 										)}
 									</a>
@@ -65,7 +74,7 @@ const destacados = posts
 									</div>
 
 									<!-- Título -->
-									<h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight mb-4">
+									<HeadingTag class="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight mb-4">
 										<a
 											href={`/blog/${post.id}/`}
 											draggable="false"
@@ -73,7 +82,7 @@ const destacados = posts
 										>
 											{post.data.title}
 										</a>
-									</h1>
+									</HeadingTag>
 
 									<!-- Descripción -->
 									<p class="text-base sm:text-lg opacity-80 mb-6 line-clamp-3 leading-relaxed">
@@ -83,19 +92,19 @@ const destacados = posts
 									<!-- Metadatos: Autor, Fecha y Tiempo de lectura -->
 									<div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs sm:text-sm opacity-75 mb-8 font-medium">
 										<span class="flex items-center gap-1.5">
-											<Icon name="tabler:user-edit" class="w-4 h-4 text-primary" />
+											<Icon name="tabler:user-edit" class="w-4 h-4 text-primary" aria-hidden="true" />
 											{post.data.author}
 										</span>
-										<span>•</span>
+										<span aria-hidden="true">•</span>
 										<span class="flex items-center gap-1.5">
-											<Icon name="tabler:calendar" class="w-4 h-4 text-primary" />
+											<Icon name="tabler:calendar" class="w-4 h-4 text-primary" aria-hidden="true" />
 											<FormattedDate date={post.data.pubDate} />
 										</span>
 										{post.data.tiempoLectura && (
 											<>
-												<span>•</span>
+												<span aria-hidden="true">•</span>
 												<span class="flex items-center gap-1">
-													<Icon name="tabler:clock" class="w-4 h-4" />
+													<Icon name="tabler:clock" class="w-4 h-4" aria-hidden="true" />
 													{post.data.tiempoLectura} min de lectura
 												</span>
 											</>
@@ -112,6 +121,7 @@ const destacados = posts
 										<Icon
 											name="tabler:arrow-right"
 											class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"
+											aria-hidden="true"
 										/>
 									</a>
 								</div>
@@ -127,33 +137,43 @@ const destacados = posts
 			<>
 				<!-- Flechas laterales en escritorio -->
 				<button
+					type="button"
 					id="btn-prev-hero"
-					class="absolute left-4 top-1/2 -translate-y-1/2 btn btn-circle btn-md bg-base-100/80 backdrop-blur-sm border border-base-300 shadow-lg opacity-0 group-hover/hero:opacity-100 transition-all z-10 hidden lg:flex hover:scale-110"
+					class="absolute left-4 top-1/2 -translate-y-1/2 btn btn-circle btn-md bg-base-100/80 backdrop-blur-sm border border-base-300 shadow-lg opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 transition-all z-10 hidden lg:flex hover:scale-110"
 					aria-label="Artículo destacado anterior"
 				>
-					<Icon name="tabler:arrow-left" class="w-5 h-5 text-base-content" />
+					<Icon name="tabler:arrow-left" class="w-5 h-5 text-base-content" aria-hidden="true" />
 				</button>
 				<button
+					type="button"
 					id="btn-next-hero"
-					class="absolute right-4 top-1/2 -translate-y-1/2 btn btn-circle btn-md bg-base-100/80 backdrop-blur-sm border border-base-300 shadow-lg opacity-0 group-hover/hero:opacity-100 transition-all z-10 hidden lg:flex hover:scale-110"
+					class="absolute right-4 top-1/2 -translate-y-1/2 btn btn-circle btn-md bg-base-100/80 backdrop-blur-sm border border-base-300 shadow-lg opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 transition-all z-10 hidden lg:flex hover:scale-110"
 					aria-label="Siguiente artículo destacado"
 				>
-					<Icon name="tabler:arrow-right" class="w-5 h-5 text-base-content" />
+					<Icon name="tabler:arrow-right" class="w-5 h-5 text-base-content" aria-hidden="true" />
 				</button>
 
 				<!-- Indicadores inferiores (puntos) -->
-				<div class="absolute bottom-5 w-full flex justify-center gap-3 z-10">
-					{destacados.map((_, index: number) => (
+				<div class="absolute bottom-3 w-full flex justify-center gap-1.5 z-10">
+					{destacados.map((post, index: number) => (
 						<button
 							type="button"
 							data-hero-dot={index}
-							class={`h-3 rounded-full transition-all duration-300 cursor-pointer ${
-								index === 0
-									? 'w-8 bg-primary'
-									: 'w-3 bg-base-content/25 hover:bg-base-content/60'
-							}`}
-							aria-label={`Ir al artículo destacado ${index + 1}`}
-						/>
+							class="group min-w-7 min-h-7 flex items-center justify-center cursor-pointer"
+							aria-label={`Ir al artículo destacado ${index + 1}: ${post.data.title}`}
+							aria-current={index === 0 ? 'true' : 'false'}
+						>
+							<span
+								data-dot-visual
+								aria-hidden="true"
+								class:list={[
+									'block h-3 rounded-full transition-all duration-300',
+									index === 0
+										? 'w-8 bg-primary'
+										: 'w-3 bg-base-content/25 group-hover:bg-base-content/60',
+								]}
+							/>
+						</button>
 					))}
 				</div>
 			</>
@@ -161,114 +181,160 @@ const destacados = posts
 	</section>
 )}
 
-<!-- Lógica de arrastre, flechas e indicadores para el Hero -->
-<script is:inline>
-	document.addEventListener('DOMContentLoaded', () => {
-		const slider = document.getElementById('carrusel-hero');
-		const btnPrev = document.getElementById('btn-prev-hero');
-		const btnNext = document.getElementById('btn-next-hero');
-		const dots = document.querySelectorAll('[data-hero-dot]');
+<!-- Lógica de arrastre, teclado, flechas e indicadores para el Hero -->
+<script>
+	function initHeroCarousel() {
+		const container = document.querySelector<HTMLElement>('[data-hero-carousel]');
+		if (!container || container.dataset.initialized === 'true') return;
+		container.dataset.initialized = 'true';
 
-		if (slider) {
-			const irASlide = (index) => {
-				const slideWidth = slider.clientWidth;
-				slider.scrollTo({ left: slideWidth * index, behavior: 'smooth' });
-			};
+		const slider = container.querySelector<HTMLElement>('#carrusel-hero');
+		const btnPrev = container.querySelector<HTMLButtonElement>('#btn-prev-hero');
+		const btnNext = container.querySelector<HTMLButtonElement>('#btn-next-hero');
+		const dots = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
 
-			const obtenerIndiceActual = () => {
-				const slideWidth = slider.clientWidth || 1;
-				return Math.round(slider.scrollLeft / slideWidth);
-			};
+		if (!slider) return;
 
-			// Actualiza el punto activo al hacer scroll
-			const actualizarDots = () => {
-				const activo = obtenerIndiceActual();
-				dots.forEach((dot, idx) => {
-					if (idx === activo) {
-						dot.classList.add('w-8', 'bg-primary');
-						dot.classList.remove('w-3', 'bg-base-content/25');
-					} else {
-						dot.classList.remove('w-8', 'bg-primary');
-						dot.classList.add('w-3', 'bg-base-content/25');
-					}
-				});
-			};
+		const prefersReducedMotion = () =>
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-			slider.addEventListener('scroll', actualizarDots, { passive: true });
+		const isScrollable = () => slider.scrollWidth - slider.clientWidth > 2;
 
-			// Clic en los indicadores inferiores (sin provocar salto vertical de página)
-			dots.forEach((dot) => {
-				dot.addEventListener('click', () => {
-					const index = Number(dot.getAttribute('data-hero-dot'));
-					irASlide(index);
-				});
-			});
-
-			// Flechas anterior / siguiente
-			if (btnPrev) {
-				btnPrev.addEventListener('click', () => {
-					const actual = obtenerIndiceActual();
-					const total = dots.length;
-					const destino = actual > 0 ? actual - 1 : total - 1;
-					irASlide(destino);
-				});
+		const syncTrackA11y = () => {
+			if (isScrollable()) {
+				slider.setAttribute('tabindex', '0');
+				slider.setAttribute('aria-roledescription', 'carrusel');
+			} else {
+				slider.removeAttribute('tabindex');
+				slider.removeAttribute('aria-roledescription');
 			}
+		};
 
-			if (btnNext) {
-				btnNext.addEventListener('click', () => {
-					const actual = obtenerIndiceActual();
-					const total = dots.length;
-					const destino = actual < total - 1 ? actual + 1 : 0;
-					irASlide(destino);
-				});
+		const obtenerIndiceActual = () => {
+			const slideWidth = slider.clientWidth || 1;
+			return Math.round(slider.scrollLeft / slideWidth);
+		};
+
+		const actualizarDots = (indiceForzado?: number) => {
+			const activo = indiceForzado ?? obtenerIndiceActual();
+			dots.forEach((dot, idx) => {
+				const esActivo = idx === activo;
+				const visual = dot.querySelector<HTMLElement>('[data-dot-visual]') ?? dot;
+				visual.classList.toggle('w-8', esActivo);
+				visual.classList.toggle('bg-primary', esActivo);
+				visual.classList.toggle('w-3', !esActivo);
+				visual.classList.toggle('bg-base-content/25', !esActivo);
+				visual.classList.toggle('group-hover:bg-base-content/60', !esActivo);
+				dot.setAttribute('aria-current', esActivo ? 'true' : 'false');
+			});
+		};
+
+		const irASlide = (index: number) => {
+			const slideWidth = slider.clientWidth;
+			actualizarDots(index);
+			slider.scrollTo({
+				left: slideWidth * index,
+				behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+			});
+		};
+
+		slider.addEventListener('scroll', () => actualizarDots(), { passive: true });
+
+		dots.forEach((dot) => {
+			dot.addEventListener('click', () => {
+				const index = Number(dot.getAttribute('data-hero-dot'));
+				irASlide(index);
+			});
+		});
+
+		btnPrev?.addEventListener('click', () => {
+			const actual = obtenerIndiceActual();
+			const total = dots.length;
+			if (total <= 1) return;
+			irASlide(actual > 0 ? actual - 1 : total - 1);
+		});
+
+		btnNext?.addEventListener('click', () => {
+			const actual = obtenerIndiceActual();
+			const total = dots.length;
+			if (total <= 1) return;
+			irASlide(actual < total - 1 ? actual + 1 : 0);
+		});
+
+		container.addEventListener('keydown', (event) => {
+			if (event.altKey || event.ctrlKey || event.metaKey || dots.length <= 1 || !isScrollable()) return;
+			if (event.key === 'ArrowLeft') {
+				event.preventDefault();
+				const actual = obtenerIndiceActual();
+				irASlide(actual > 0 ? actual - 1 : dots.length - 1);
+			} else if (event.key === 'ArrowRight') {
+				event.preventDefault();
+				const actual = obtenerIndiceActual();
+				irASlide(actual < dots.length - 1 ? actual + 1 : 0);
 			}
+		});
 
-			// Arrastre con el mouse en PC
-			let isDown = false;
-			let isDragging = false;
-			let startX;
-			let scrollLeft;
+		// Arrastre con el mouse en PC
+		let isDown = false;
+		let isDragging = false;
+		let startX = 0;
+		let scrollLeft = 0;
 
-			slider.addEventListener('mousedown', (e) => {
-				isDown = true;
-				isDragging = false;
-				startX = e.pageX - slider.offsetLeft;
-				scrollLeft = slider.scrollLeft;
-				slider.style.scrollSnapType = 'none';
-			});
+		slider.addEventListener('mousedown', (e) => {
+			if (e.button !== 0) return;
+			isDown = true;
+			isDragging = false;
+			startX = e.pageX - slider.offsetLeft;
+			scrollLeft = slider.scrollLeft;
+			slider.style.scrollSnapType = 'none';
+			slider.style.scrollBehavior = 'auto';
+		});
 
-			slider.addEventListener('mouseleave', () => {
-				isDown = false;
-				slider.style.scrollSnapType = '';
-			});
+		slider.addEventListener('mouseleave', () => {
+			isDown = false;
+			isDragging = false;
+			slider.style.scrollSnapType = '';
+			slider.style.scrollBehavior = '';
+		});
 
-			slider.addEventListener('mouseup', () => {
-				isDown = false;
-				slider.style.scrollSnapType = '';
-			});
+		slider.addEventListener('mouseup', () => {
+			isDown = false;
+			slider.style.scrollSnapType = '';
+			slider.style.scrollBehavior = '';
+		});
 
-			slider.addEventListener('mousemove', (e) => {
-				if (!isDown) return;
-				const x = e.pageX - slider.offsetLeft;
-				if (Math.abs(x - startX) > 5) {
-					isDragging = true;
+		slider.addEventListener('mousemove', (e) => {
+			if (!isDown) return;
+			const x = e.pageX - slider.offsetLeft;
+			if (Math.abs(x - startX) > 5) {
+				isDragging = true;
+			}
+			e.preventDefault();
+			const walk = (x - startX) * 1.5;
+			slider.scrollLeft = scrollLeft - walk;
+		});
+
+		slider.addEventListener(
+			'click',
+			(e) => {
+				if (isDragging) {
+					e.preventDefault();
+					e.stopPropagation();
+					isDragging = false;
 				}
-				e.preventDefault();
-				const walk = (x - startX) * 1.5;
-				slider.scrollLeft = scrollLeft - walk;
-			});
+			},
+			true
+		);
 
-			slider.addEventListener(
-				'click',
-				(e) => {
-					if (isDragging) {
-						e.preventDefault();
-						e.stopPropagation();
-						isDragging = false;
-					}
-				},
-				true
-			);
+		syncTrackA11y();
+		if (typeof ResizeObserver !== 'undefined') {
+			const resizeObserver = new ResizeObserver(syncTrackA11y);
+			resizeObserver.observe(slider);
+		} else {
+			window.addEventListener('resize', syncTrackA11y, { passive: true });
 		}
-	});
+	}
+
+	initHeroCarousel();
+	document.addEventListener('astro:page-load', initHeroCarousel);
 </script>

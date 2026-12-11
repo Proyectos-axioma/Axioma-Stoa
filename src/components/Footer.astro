@@ -1,38 +1,42 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { Facebook, SITE_TITLE, X, Instagram } from '../consts';
+import { SITE_TITLE } from '../consts';
+import { obtenerDatosContacto } from '../data/contacto';
 import HeaderLink from './HeaderLink.astro';
+
+const { redesActivas } = await obtenerDatosContacto();
 ---
 
 <footer class="footer footer-horizontal footer-center bg-neutral text-neutral-content rounded p-10">
-    <nav class="grid grid-flow-col gap-4">
-        <HeaderLink href="/nosotros">Nosotros</HeaderLink>
-        <HeaderLink href="/terminos">Términos y condiciones</HeaderLink>
-        <HeaderLink href="/contacto">Contacto</HeaderLink>
-    </nav>
-    <nav>
-        <div class="grid grid-flow-col gap-4">
-            <a href={Facebook}>
-                <Icon name="tabler:brand-facebook" class="w-6 h-6 stroke-2" />
-            </a>
-            <a href={X}>
-                <Icon name="tabler:brand-x" class="w-6 h-6 stroke-2" />
-            </a>
-            <a href={Instagram}>
-                <Icon name="tabler:brand-instagram" class="w-6 h-6 stroke-2" />
-            </a>
-            <a href="https://github.com/Proyectos-axioma/Axioma-Stoa">
-                <Icon name="tabler:brand-github" class="w-6 h-6 stroke-2" />
-            </a>
-        </div>
-    </nav>
-    <aside>
-        <p class="font-bold text-lg">
-            {SITE_TITLE}.
-        </p>
-        <p>
-            Copyright © {new Date().getFullYear()} - Todos los derechos reservados.
-        </p>
-        
-    </aside>
+	<nav aria-label="Enlaces del sitio" class="flex flex-wrap justify-center gap-4">
+		<HeaderLink href="/nosotros">Nosotros</HeaderLink>
+		<HeaderLink href="/terminos">Términos y condiciones</HeaderLink>
+		<HeaderLink href="/contacto">Contacto</HeaderLink>
+	</nav>
+	{redesActivas.length > 0 && (
+		<nav aria-label="Redes sociales">
+			<div class="flex flex-wrap justify-center gap-4">
+				{redesActivas.map((red) => (
+					<a
+						href={red.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={red.nombre}
+						title={red.nombre}
+						class="hover:text-primary transition-colors"
+					>
+						<Icon name={red.icono} class="w-6 h-6 stroke-2" aria-hidden="true" />
+					</a>
+				))}
+			</div>
+		</nav>
+	)}
+	<aside>
+		<p class="font-bold text-lg">
+			{SITE_TITLE}.
+		</p>
+		<p>
+			Copyright © {new Date().getFullYear()} - Todos los derechos reservados.
+		</p>
+	</aside>
 </footer>

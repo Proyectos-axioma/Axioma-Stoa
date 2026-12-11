@@ -1,10 +1,12 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @plugin "daisyui" {
   themes: lofi --default, black --prefersdark;
 }
 @plugin "@tailwindcss/typography";
 /*
-Si cambias esto, revisa la línea 62 de Header.astro sino se rompe el sistema de temas
+Si cambias los temas aquí, actualiza también TEMA_CLARO y TEMA_OSCURO en src/consts.ts
+(BaseHead.astro y Header.astro leen esos valores automáticamente).
 */
 
 @theme {

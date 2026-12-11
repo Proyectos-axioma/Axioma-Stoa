@@ -1,5 +1,6 @@
 ---
 // Carrusel de Categorías y Etiquetas (Tags) del Blog
+import type { ImageMetadata } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
@@ -24,7 +25,7 @@ const posts = (await getCollection('blog'))
 interface CategoriaInfo {
 	nombre: string;
 	count: number;
-	imagen: any;
+	imagen: ImageMetadata | undefined;
 	tags: Set<string>;
 }
 
@@ -96,12 +97,16 @@ const tags = Array.from(tagsMap.entries())
 			<div class="relative group/cat">
 				<div
 					id="carrusel-categorias"
-					class="carousel w-full gap-6 scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar pt-2 pb-6 px-1"
+					role="region"
+					aria-roledescription="carrusel"
+					aria-label="Categorías del blog"
+					tabindex="0"
+					class="carousel w-full gap-6 motion-safe:scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar pt-2 pb-6 px-1 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
 				>
 					{categorias.map((cat) => {
 						const tagsCategoria = Array.from(cat.tags).slice(0, 3);
 						return (
-							<div class="carousel-item w-64 sm:w-72 md:w-80 flex-shrink-0 snap-start">
+							<div class="carousel-item w-64 sm:w-72 md:w-80 shrink-0 snap-start">
 								<a
 									href={`/blog?categoria=${encodeURIComponent(cat.nombre)}`}
 									draggable="false"
@@ -115,12 +120,13 @@ const tags = Array.from(tagsMap.entries())
 												alt={`Categoría ${cat.nombre}`}
 												width={500}
 												height={300}
+												loading="lazy"
 												draggable="false"
 												class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
 											/>
 										) : (
 											<div class="w-full h-full flex items-center justify-center text-base-content/30">
-												<Icon name="tabler:article" class="w-14 h-14 stroke-1" />
+												<Icon name="tabler:article" class="w-14 h-14 stroke-1" aria-hidden="true" />
 											</div>
 										)}
 										<!-- Badge contador flotante -->
@@ -140,6 +146,7 @@ const tags = Array.from(tagsMap.entries())
 											<Icon
 												name="tabler:arrow-right"
 												class="w-5 h-5 text-primary opacity-70 transition-transform duration-300 group-hover:translate-x-1 group-hover:opacity-100"
+												aria-hidden="true"
 											/>
 										</div>
 
@@ -163,18 +170,20 @@ const tags = Array.from(tagsMap.entries())
 				{categorias.length > 3 && (
 					<>
 						<button
+							type="button"
 							id="btn-prev-cat"
-							class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/cat:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
+							class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/cat:opacity-100 focus-visible:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
 							aria-label="Categoría anterior"
 						>
-							<Icon name="tabler:arrow-left" class="w-5 h-5 text-base-content" />
+							<Icon name="tabler:arrow-left" class="w-5 h-5 text-base-content" aria-hidden="true" />
 						</button>
 						<button
+							type="button"
 							id="btn-next-cat"
-							class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/cat:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
+							class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/cat:opacity-100 focus-visible:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
 							aria-label="Categoría siguiente"
 						>
-							<Icon name="tabler:arrow-right" class="w-5 h-5 text-base-content" />
+							<Icon name="tabler:arrow-right" class="w-5 h-5 text-base-content" aria-hidden="true" />
 						</button>
 					</>
 				)}
@@ -191,7 +200,11 @@ const tags = Array.from(tagsMap.entries())
 				</div>
 				<div
 					id="carrusel-tags"
-					class="carousel w-full gap-3 scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar py-2"
+					role="region"
+					aria-roledescription="carrusel"
+					aria-label="Etiquetas populares del blog"
+					tabindex="0"
+					class="carousel w-full gap-3 motion-safe:scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar py-2 rounded-xl focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
 				>
 					{tags.map((tag) => (
 						<div class="carousel-item snap-start">
@@ -200,7 +213,7 @@ const tags = Array.from(tagsMap.entries())
 								draggable="false"
 								class="btn btn-sm md:btn-md btn-outline border-base-300 bg-base-100 hover:btn-primary rounded-full gap-1.5 font-medium transition-all"
 							>
-								<span class="text-primary font-bold">#</span>
+								<span class="text-primary font-bold" aria-hidden="true">#</span>
 								<span>{tag.nombre}</span>
 								<span class="badge badge-xs badge-ghost ml-1">{tag.count}</span>
 							</a>
@@ -212,48 +225,83 @@ const tags = Array.from(tagsMap.entries())
 	</section>
 )}
 
-<script is:inline>
-	document.addEventListener('DOMContentLoaded', () => {
-		const configurarCarruselArrastrable = (sliderId, btnPrevId, btnNextId, scrollAmount = 340) => {
+<script>
+	function initCarruselesTemas() {
+		const prefersReducedMotion = () =>
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const configurarCarruselArrastrable = (
+			sliderId: string,
+			btnPrevId: string | null,
+			btnNextId: string | null,
+			scrollAmount = 340
+		) => {
 			const slider = document.getElementById(sliderId);
+			if (!slider || slider.dataset.initialized === 'true') return;
+			slider.dataset.initialized = 'true';
+
 			const btnPrev = btnPrevId ? document.getElementById(btnPrevId) : null;
 			const btnNext = btnNextId ? document.getElementById(btnNextId) : null;
 
-			if (!slider) return;
+			const isScrollable = () => slider.scrollWidth - slider.clientWidth > 2;
 
-			if (btnPrev) {
-				btnPrev.addEventListener('click', () => {
-					slider.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-				});
-			}
+			const syncTrackA11y = () => {
+				if (isScrollable()) {
+					slider.setAttribute('tabindex', '0');
+					slider.setAttribute('aria-roledescription', 'carrusel');
+				} else {
+					slider.removeAttribute('tabindex');
+					slider.removeAttribute('aria-roledescription');
+				}
+			};
 
-			if (btnNext) {
-				btnNext.addEventListener('click', () => {
-					slider.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+			const desplazar = (delta: number) => {
+				slider.scrollBy({
+					left: delta,
+					behavior: prefersReducedMotion() ? 'auto' : 'smooth',
 				});
-			}
+			};
+
+			btnPrev?.addEventListener('click', () => desplazar(-scrollAmount));
+			btnNext?.addEventListener('click', () => desplazar(scrollAmount));
+
+			slider.addEventListener('keydown', (event) => {
+				if (event.altKey || event.ctrlKey || event.metaKey || !isScrollable()) return;
+				if (event.key === 'ArrowLeft') {
+					event.preventDefault();
+					desplazar(-scrollAmount);
+				} else if (event.key === 'ArrowRight') {
+					event.preventDefault();
+					desplazar(scrollAmount);
+				}
+			});
 
 			let isDown = false;
 			let isDragging = false;
-			let startX;
-			let scrollLeft;
+			let startX = 0;
+			let scrollLeft = 0;
 
 			slider.addEventListener('mousedown', (e) => {
+				if (e.button !== 0) return;
 				isDown = true;
 				isDragging = false;
 				startX = e.pageX - slider.offsetLeft;
 				scrollLeft = slider.scrollLeft;
 				slider.style.scrollSnapType = 'none';
+				slider.style.scrollBehavior = 'auto';
 			});
 
 			slider.addEventListener('mouseleave', () => {
 				isDown = false;
+				isDragging = false;
 				slider.style.scrollSnapType = '';
+				slider.style.scrollBehavior = '';
 			});
 
 			slider.addEventListener('mouseup', () => {
 				isDown = false;
 				slider.style.scrollSnapType = '';
+				slider.style.scrollBehavior = '';
 			});
 
 			slider.addEventListener('mousemove', (e) => {
@@ -278,9 +326,20 @@ const tags = Array.from(tagsMap.entries())
 				},
 				true
 			);
+
+			syncTrackA11y();
+			if (typeof ResizeObserver !== 'undefined') {
+				const resizeObserver = new ResizeObserver(syncTrackA11y);
+				resizeObserver.observe(slider);
+			} else {
+				window.addEventListener('resize', syncTrackA11y, { passive: true });
+			}
 		};
 
 		configurarCarruselArrastrable('carrusel-categorias', 'btn-prev-cat', 'btn-next-cat', 350);
 		configurarCarruselArrastrable('carrusel-tags', null, null, 250);
-	});
+	}
+
+	initCarruselesTemas();
+	document.addEventListener('astro:page-load', initCarruselesTemas);
 </script>

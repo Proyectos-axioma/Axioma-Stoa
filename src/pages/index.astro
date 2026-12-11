@@ -1,14 +1,22 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import HeroDestacados from "../components/HeroDestacados.astro";
-import CarruselCategorias from "../components/CarruselCategorias.astro";
-import ArticulosRecientes from "../components/ArticulosRecientes.astro";
-import { SITE_TITLE } from "../consts";
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import HeroDestacados from '../components/HeroDestacados.astro';
+import CarruselCategorias from '../components/CarruselCategorias.astro';
+import ArticulosRecientes from '../components/ArticulosRecientes.astro';
+import { SITE_TITLE } from '../consts';
+
+const hayDestacados = (await getCollection('blog')).some(
+	(post) => !post.data.draft && post.data.destacado === true
+);
 ---
 <Layout title={SITE_TITLE}>
-    <HeroDestacados />
-    <main class="container mx-auto px-4">
-        <CarruselCategorias />
-        <ArticulosRecientes />
-    </main>
+	<main id="contenido-principal">
+		{!hayDestacados && <h1 class="sr-only">{SITE_TITLE}</h1>}
+		<HeroDestacados />
+		<div class="container mx-auto px-4">
+			<CarruselCategorias />
+			<ArticulosRecientes />
+		</div>
+	</main>
 </Layout>

@@ -1,100 +1,224 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SITE_TITLE, SITE_CONTACTO, SITE_CORREO } from '../consts';
+import { SITE_TITLE } from '../consts';
 import { Icon } from 'astro-icon/components';
-function formatearTelefono(numero: string | number) {
-// Asegura que sea string y limpia cualquier carácter que no sea número
-    const limpio = String(numero).replace(/\D/g, '');
-// Aplica el formato +52 (55) 0000-0000
-    return limpio.replace(/^(\d{2})(\d{2})(\d{4})(\d{4})$/, '+$1 ($2) $3-$4');
-}
-const telefonoFormateado = formatearTelefono(SITE_CONTACTO);
+import { obtenerDatosContacto } from '../data/contacto';
+
+const { direccion, telefonos, whatsappPrincipal, correo } = await obtenerDatosContacto();
 ---
-
 <Layout title={`Contacto | ${SITE_TITLE}`} description="Ponte en contacto con el autor o equipo editorial del blog.">
-    <main class="container mx-auto px-4 py-12 max-w-6xl">
-        <div class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Contáctanos</h1>
-            <p class="text-lg opacity-70">¿Tienes alguna duda, sugerencia de artículo o propuesta de colaboración? Estamos aquí para leerte.</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 bg-base-100 rounded-3xl shadow-xl overflow-hidden">
-<!-- Columna Izquierda: Información -->
-            <div class="bg-neutral text-neutral-content p-8 md:p-12 flex flex-col justify-center">
-                <h2 class="text-3xl font-bold mb-8">Información de contacto</h2>
-                <div class="space-y-6">
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 bg-primary text-primary-content rounded-full flex items-center justify-center flex-shrink-0">
-                            <Icon name="tabler:map-pin" class="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p class="font-bold">Redacción / Ubicación</p>
-                            <p class="opacity-80">[Ciudad, País o Redacción Digital]</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 bg-primary text-primary-content rounded-full flex items-center justify-center flex-shrink-0">
-                            <Icon name="tabler:phone" class="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p class="font-bold">Teléfono / WhatsApp</p>
-                            <p class="opacity-80">{telefonoFormateado}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 bg-primary text-primary-content rounded-full flex items-center justify-center flex-shrink-0">
-                            <Icon name="tabler:mail" class="w-6 h-6" />
-                        </div>
-                        <div>
-                            <p class="font-bold">Correo Editorial</p>
-                            <p class="opacity-80">{SITE_CORREO}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-<!-- Columna Derecha: Formulario -->
-            <div class="p-8 md:p-12">
-                <form id="contact-form" data-telefono={SITE_CONTACTO} class="space-y-6">
-                    <fieldset class="fieldset w-full">
-                        <label class="fieldset-label text-base font-semibold text-base-content" for="contacto-nombre">Nombre completo</label>
-                        <input id="contacto-nombre" type="text" name="nombre" placeholder="Ej. Juan Pérez" class="input w-full" required />
-                    </fieldset>
-                    <fieldset class="fieldset w-full">
-                        <label class="fieldset-label text-base font-semibold text-base-content" for="contacto-correo">Correo electrónico</label>
-                        <input id="contacto-correo" type="email" name="correo" placeholder="ejemplo@correo.com" class="input w-full" required />
-                    </fieldset>
-                    <fieldset class="fieldset w-full">
-                        <label class="fieldset-label text-base font-semibold text-base-content" for="contacto-mensaje">Mensaje</label>
-                        <textarea id="contacto-mensaje" name="mensaje" class="textarea h-32 w-full" placeholder="Cuéntanos tu comentario, sugerencia de tema o propuesta de colaboración..." required></textarea>
-                    </fieldset>
-                    <button type="submit" class="btn btn-success btn-lg w-full sm:w-auto shadow-lg hover:shadow-primary/50 transition-shadow">
-                        <Icon name="tabler:brand-whatsapp" class="w-6 h-6" />
-                        Contactar
-                    </button>
-                </form>
-            </div>
-        </div>
-    </main>
+	<main id="contenido-principal" class="container mx-auto px-4 py-12 max-w-6xl">
+		<div class="text-center mb-12">
+			<h1 class="text-4xl md:text-5xl font-extrabold mb-4">Contáctanos</h1>
+			<p class="text-lg opacity-70">
+				¿Tienes alguna duda, sugerencia de artículo o propuesta de colaboración? Estamos aquí para leerte.
+			</p>
+		</div>
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-12 bg-base-100 rounded-3xl shadow-xl border border-base-200 overflow-hidden">
+			<!-- Columna Izquierda: Información -->
+			<div class="bg-neutral text-neutral-content p-8 md:p-12 flex flex-col justify-center">
+				<h2 class="text-3xl font-bold mb-8">Información de contacto</h2>
+				<div class="space-y-6">
+					{direccion && (
+						<div class="flex items-start gap-4">
+							<div class="w-12 h-12 bg-primary text-primary-content rounded-full flex items-center justify-center shrink-0 mt-0.5">
+								<Icon name="tabler:map-pin" class="w-6 h-6" aria-hidden="true" />
+							</div>
+							<div>
+								<p class="font-bold">Redacción / Ubicación</p>
+								<p class="opacity-80 whitespace-pre-line">{direccion}</p>
+							</div>
+						</div>
+					)}
+					{telefonos.length > 0 && (
+						<div class="flex items-start gap-4">
+							<div class="w-12 h-12 bg-primary text-primary-content rounded-full flex items-center justify-center shrink-0 mt-0.5">
+								<Icon name="tabler:phone" class="w-6 h-6" aria-hidden="true" />
+							</div>
+							<div class="space-y-2.5 flex-1">
+								<p class="font-bold">
+									{telefonos.length > 1 ? 'Teléfonos / WhatsApp' : 'Teléfono / WhatsApp'}
+								</p>
+								{telefonos.map((tel) => (
+									<div class="space-y-0.5">
+										{tel.etiqueta && telefonos.length > 1 && (
+											<p class="text-xs uppercase tracking-wider opacity-65 font-semibold">
+												{tel.etiqueta}
+											</p>
+										)}
+										<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+											<a href={`tel:+${tel.numero}`} class="opacity-85 hover:opacity-100 hover:underline">
+												{tel.formateado}
+											</a>
+											{tel.whatsapp && (
+												<a
+													href={`https://wa.me/${tel.numero}`}
+													target="_blank"
+													rel="noopener noreferrer"
+													aria-label={`Enviar WhatsApp al ${tel.formateado}`}
+													title="Abrir WhatsApp"
+													class="btn btn-success btn-circle btn-sm shadow-sm"
+												>
+													<Icon name="tabler:brand-whatsapp" class="w-4 h-4" aria-hidden="true" />
+												</a>
+											)}
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					)}
+					{correo && (
+						<div class="flex items-center gap-4">
+							<div class="w-12 h-12 bg-primary text-primary-content rounded-full flex items-center justify-center shrink-0">
+								<Icon name="tabler:mail" class="w-6 h-6" aria-hidden="true" />
+							</div>
+							<div>
+								<p class="font-bold">Correo Editorial</p>
+								<a href={`mailto:${correo}`} class="opacity-80 hover:opacity-100 hover:underline break-all">
+									{correo}
+								</a>
+							</div>
+						</div>
+					)}
+				</div>
+			</div>
+			<!-- Columna Derecha: Formulario -->
+			<div class="p-8 md:p-12">
+				<form id="contact-form" data-telefono={whatsappPrincipal} class="space-y-5">
+					<fieldset class="fieldset w-full">
+						<label class="fieldset-label text-base font-semibold text-base-content" for="contacto-nombre">
+							Nombre completo
+						</label>
+						<input
+							id="contacto-nombre"
+							type="text"
+							name="nombre"
+							autocomplete="name"
+							maxlength="120"
+							placeholder="Ej. Juan Pérez"
+							class="input w-full"
+							required
+						/>
+					</fieldset>
+					<fieldset class="fieldset w-full">
+						<label class="fieldset-label text-base font-semibold text-base-content" for="contacto-correo">
+							Correo electrónico
+						</label>
+						<input
+							id="contacto-correo"
+							type="email"
+							name="correo"
+							autocomplete="email"
+							maxlength="160"
+							placeholder="ejemplo@correo.com"
+							class="input w-full"
+							required
+						/>
+					</fieldset>
+					<fieldset class="fieldset w-full">
+						<label class="fieldset-label text-base font-semibold text-base-content" for="contacto-mensaje">
+							Mensaje
+						</label>
+						<textarea
+							id="contacto-mensaje"
+							name="mensaje"
+							maxlength="700"
+							class="textarea h-32 w-full"
+							placeholder="Cuéntanos tu comentario, sugerencia de tema o propuesta de colaboración..."
+							required
+						></textarea>
+					</fieldset>
+					<div class="flex items-start gap-2.5 select-none">
+						<input
+							id="contacto-terminos"
+							type="checkbox"
+							name="terminos"
+							class="checkbox checkbox-primary checkbox-sm shrink-0 mt-0.5"
+							required
+						/>
+						<span class="text-sm leading-5 text-base-content/80">
+							<label for="contacto-terminos" class="cursor-pointer">
+								He leído y acepto los
+							</label>{' '}
+							<a
+								href="/terminos"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="link link-primary font-semibold"
+							>
+								Términos y Condiciones
+							</a>.
+						</span>
+					</div>
+					<p id="contacto-error-telefono" role="alert" class="text-error text-sm font-medium hidden">
+						No hay un número de WhatsApp configurado en este momento. Por favor contáctanos por otro medio disponible.
+					</p>
+					<button
+						type="submit"
+						class="btn btn-success btn-lg w-full sm:w-auto shadow-lg hover:shadow-primary/50 transition-shadow"
+					>
+						<Icon name="tabler:brand-whatsapp" class="w-6 h-6" aria-hidden="true" />
+						Contactar
+					</button>
+				</form>
+			</div>
+		</div>
+	</main>
+	<script>
+		const form = document.getElementById('contact-form') as HTMLFormElement | null;
+
+		if (form) {
+			const inputNombre = form.querySelector<HTMLInputElement>('#contacto-nombre');
+			const inputCorreo = form.querySelector<HTMLInputElement>('#contacto-correo');
+			const inputMensaje = form.querySelector<HTMLTextAreaElement>('#contacto-mensaje');
+			const errorTelefono = document.getElementById('contacto-error-telefono');
+
+			inputNombre?.addEventListener('input', () => inputNombre.setCustomValidity(''));
+			inputCorreo?.addEventListener('input', () => inputCorreo.setCustomValidity(''));
+			inputMensaje?.addEventListener('input', () => inputMensaje.setCustomValidity(''));
+
+			form.addEventListener('submit', (e) => {
+				e.preventDefault();
+
+				if (inputNombre) {
+					inputNombre.setCustomValidity(
+						inputNombre.value.trim() ? '' : 'Por favor ingresa tu nombre completo.'
+					);
+				}
+				if (inputCorreo) {
+					inputCorreo.setCustomValidity(
+						inputCorreo.value.trim() ? '' : 'Por favor ingresa tu correo electrónico.'
+					);
+				}
+				if (inputMensaje) {
+					inputMensaje.setCustomValidity(
+						inputMensaje.value.trim() ? '' : 'Por favor escribe tu mensaje.'
+					);
+				}
+				if (!form.reportValidity()) return;
+
+				const data = new FormData(form);
+				const nombre = String(data.get('nombre') || '').trim();
+				const correo = String(data.get('correo') || '').trim();
+				const mensaje = String(data.get('mensaje') || '').trim();
+				if (!nombre || !correo || !mensaje) return;
+
+				const telefono = (form.dataset.telefono || '').replace(/\D/g, '');
+				if (telefono.length < 7) {
+					errorTelefono?.classList.remove('hidden');
+					return;
+				}
+				errorTelefono?.classList.add('hidden');
+
+				const texto =
+					`*Nombre:* ${nombre}\n` +
+					`*Correo:* ${correo}\n` +
+					`*Mensaje:* ${mensaje}`;
+
+				const url = `https://wa.me/${telefono}?text=${encodeURIComponent(texto)}`;
+				window.open(url, '_blank', 'noopener,noreferrer');
+			});
+		}
+	</script>
 </Layout>
-<script>
-    const form = document.getElementById("contact-form") as HTMLFormElement | null;
-
-    if (form) {
-        form.addEventListener("submit", (e) => {
-            e.preventDefault();
-
-            const data = new FormData(form);
-            const nombre = data.get("nombre") as string;
-            const correo = data.get("correo") as string;
-            const mensaje = data.get("mensaje") as string;
-            const telefono = form.dataset.telefono;
-
-            const texto =
-                `*Nombre:* ${nombre}\n` +
-                `*Correo:* ${correo}\n` +
-                `*Mensaje:* ${mensaje}`;
-
-            const url = `https://wa.me/${telefono}?text=${encodeURIComponent(texto)}`;
-            window.open(url, "_blank", "noopener,noreferrer");
-        });
-    }
-</script>

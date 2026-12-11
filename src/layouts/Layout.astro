@@ -1,24 +1,50 @@
 ---
-import Header from "../components/Header.astro";
+import Header from '../components/Header.astro';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from "../components/Footer.astro";
-import { SITE_DESCRIPTION } from "../consts";
+import Footer from '../components/Footer.astro';
+import { SITE_DESCRIPTION } from '../consts';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
 	title: string;
 	description?: string;
-	image?: ImageMetadata;
+	image?: ImageMetadata | string;
+	noindex?: boolean;
+	ogType?: 'website' | 'article';
+	canonicalURL?: string;
+	jsonLd?: Record<string, unknown>;
 }
 
-const { title, description = SITE_DESCRIPTION, image } = Astro.props;
+const {
+	title,
+	description = SITE_DESCRIPTION,
+	image,
+	noindex = false,
+	ogType = 'website',
+	canonicalURL,
+	jsonLd,
+} = Astro.props;
 ---
 <!doctype html>
 <html lang="es-MX">
 	<head>
-		<BaseHead title={title} description={description} image={image} />
+		<BaseHead
+			title={title}
+			description={description}
+			image={image}
+			noindex={noindex}
+			ogType={ogType}
+			canonicalURL={canonicalURL}
+			jsonLd={jsonLd}
+		/>
 	</head>
 	<body>
+		<a
+			href="#contenido-principal"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] btn btn-primary btn-sm shadow-lg"
+		>
+			Saltar al contenido principal
+		</a>
 		<Header />
 		<slot />
 		<Footer />

@@ -1,14 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import Layout from '../../layouts/Layout.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 // Obtenemos los posts, filtramos los borradores y ordenamos por destacado y luego por fecha
-const posts = (await getCollection('blog'))
+const posts: CollectionEntry<'blog'>[] = (await getCollection('blog'))
 	.filter((post) => !post.data.draft)
 	.sort((a, b) => {
 		if (a.data.destacado !== b.data.destacado) {
@@ -17,148 +16,180 @@ const posts = (await getCollection('blog'))
 		return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 	});
 ---
-<!doctype html>
-<html lang="es-MX">
-	<head>
-		<BaseHead title={`Blog | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main class="container mx-auto px-4 py-12 max-w-7xl">
-			<h1 class="text-4xl md:text-5xl font-bold text-center mb-8">Blog y Novedades</h1>
+<Layout title={`Blog | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+	<main id="contenido-principal" class="container mx-auto px-4 py-12 max-w-7xl">
+		<h1 class="text-4xl md:text-5xl font-bold text-center mb-8">Blog y Novedades</h1>
 
-			<!-- Aviso de filtro activo por Categoría o Etiqueta -->
-			<div id="filtro-activo" class="hidden mb-10 flex flex-wrap items-center justify-center gap-3">
-				<span class="text-base md:text-lg">
-					Mostrando artículos de <strong id="filtro-nombre" class="text-primary"></strong>
-				</span>
-				<a href="/blog" class="btn btn-xs sm:btn-sm btn-outline">
-					Limpiar filtro
-				</a>
-			</div>
+		<!-- Aviso de filtro activo por Categoría o Etiqueta -->
+		<div id="filtro-activo" class="hidden mb-10 flex-wrap items-center justify-center gap-3" role="status" aria-live="polite">
+			<span class="text-base md:text-lg">
+				Mostrando artículos de <strong id="filtro-nombre" class="text-primary"></strong>
+			</span>
+			<a href="/blog" class="btn btn-xs sm:btn-sm btn-outline">
+				Limpiar filtro
+			</a>
+		</div>
 
-			<section>
+		<section>
+			{posts.length > 0 ? (
 				<div id="grid-blog" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-					{posts.map((post: any, index: number) => (
-						<div
-							class={`post-item card bg-base-100 shadow-xl transition-transform hover:-translate-y-2 border border-base-200 ${index === 0 ? 'post-destacado-layout md:col-span-2 lg:col-span-3 md:flex-row' : ''}`}
-							data-categoria={post.data.categoria || ''}
-							data-categorias={JSON.stringify(post.data.categories || [])}
-							data-tags={JSON.stringify(post.data.tags || [])}
-						>
-							<figure class={index === 0 ? 'post-figure md:w-1/2' : ''}>
-  								<a href={`/blog/${post.id}/`} class="w-full h-full block bg-base-200 rounded-xl overflow-hidden">
-    								{post.data.heroImage && (
-      									<Image 
-        								width={720} height={360} 
-        								src={post.data.heroImage} 
-        								alt={post.data.title} 
-        								class={`post-img w-full object-cover ${index === 0 ? 'h-64 md:h-full' : 'h-48'}`} 
-      									/>
-    								)}
-  								</a>
-							</figure>
-							<div class={`post-body card-body ${index === 0 ? 'md:w-1/2 justify-center' : ''}`}>
-								<div class="flex items-center gap-2 mb-2">
-									{post.data.categoria && (
-										<span class="badge badge-primary badge-sm">{post.data.categoria}</span>
-									)}
-									{post.data.destacado && (
-										<span class="badge badge-accent badge-sm">¡Destacado!</span>
-									)}
-								</div>
-								<h2 class={`post-title card-title font-bold ${index === 0 ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'}`}>
-									<a href={`/blog/${post.id}/`} class="hover:text-primary transition-colors">
-										{post.data.title}
+					{posts.map((post, index) => {
+						const imagenTarjeta = post.data.thumbnail ?? post.data.heroImage;
+						return (
+							<div
+								class={`post-item card bg-base-100 shadow-xl transition-transform hover:-translate-y-2 border border-base-200 ${index === 0 ? 'post-destacado-layout md:col-span-2 lg:col-span-3 md:flex-row' : ''}`}
+								data-categoria={post.data.categoria || ''}
+								data-categorias={JSON.stringify(post.data.categories || [])}
+								data-tags={JSON.stringify(post.data.tags || [])}
+							>
+								<figure class={index === 0 ? 'post-figure md:w-1/2' : undefined}>
+									<a
+										href={`/blog/${post.id}/`}
+										aria-label={imagenTarjeta ? undefined : `Leer ${post.data.title}`}
+										class="w-full h-full block bg-base-200 rounded-xl overflow-hidden"
+									>
+										{imagenTarjeta ? (
+											<Image
+												width={720}
+												height={360}
+												src={imagenTarjeta}
+												alt={post.data.title}
+												loading={index === 0 ? 'eager' : 'lazy'}
+												class={`post-img w-full object-cover ${index === 0 ? 'h-64 md:h-full' : 'h-48'}`}
+											/>
+										) : (
+											<div
+												class={`post-img w-full flex items-center justify-center text-base-content/30 ${index === 0 ? 'h-64 md:h-full' : 'h-48'}`}
+											>
+												<Icon name="tabler:article" class="w-16 h-16 stroke-1" aria-hidden="true" />
+											</div>
+										)}
 									</a>
-								</h2>
-								<div class="text-sm opacity-70 mt-2 flex flex-wrap items-center gap-2 font-medium">
-									<FormattedDate date={post.data.pubDate} />
-									<span>•</span>
-									<span>{post.data.author}</span>
-								</div>
-								<p class="mt-4 opacity-80 line-clamp-3 leading-relaxed">
-									{post.data.description}
-								</p>
-								<div class="card-actions justify-end mt-6">
-									<a href={`/blog/${post.id}/`} class="btn btn-neutral btn-sm">Leer artículo</a>
+								</figure>
+								<div class={`post-body card-body ${index === 0 ? 'md:w-1/2 justify-center' : ''}`}>
+									<div class="flex items-center gap-2 mb-2">
+										{post.data.categoria && (
+											<span class="badge badge-primary badge-sm">{post.data.categoria}</span>
+										)}
+										{post.data.destacado && (
+											<span class="badge badge-accent badge-sm">¡Destacado!</span>
+										)}
+									</div>
+									<h2 class={`post-title card-title font-bold ${index === 0 ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'}`}>
+										<a href={`/blog/${post.id}/`} class="hover:text-primary transition-colors">
+											{post.data.title}
+										</a>
+									</h2>
+									<div class="text-sm opacity-70 mt-2 flex flex-wrap items-center gap-2 font-medium">
+										<FormattedDate date={post.data.pubDate} />
+										<span aria-hidden="true">•</span>
+										<span>{post.data.author}</span>
+									</div>
+									<p class="mt-4 opacity-80 line-clamp-3 leading-relaxed">
+										{post.data.description}
+									</p>
+									<div class="card-actions justify-end mt-6">
+										<a href={`/blog/${post.id}/`} class="btn btn-neutral btn-sm">Leer artículo</a>
+									</div>
 								</div>
 							</div>
-						</div>
-					))}
+						);
+					})}
 				</div>
-
-				<div id="sin-articulos" class="hidden text-center py-16">
-					<h3 class="text-2xl font-bold opacity-60">No se encontraron artículos con este filtro.</h3>
-					<a href="/blog" class="btn btn-outline mt-6">Ver todos los artículos</a>
+			) : (
+				<div class="text-center py-16">
+					<h2 class="text-2xl font-bold opacity-60">Aún no hay artículos publicados.</h2>
+					<a href="/" class="btn btn-outline mt-6">Volver al inicio</a>
 				</div>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+			)}
 
-<script is:inline>
-	document.addEventListener('DOMContentLoaded', () => {
+			<div id="sin-articulos" class="hidden text-center py-16">
+				<h2 class="text-2xl font-bold opacity-60">No se encontraron artículos con este filtro.</h2>
+				<a href="/blog" class="btn btn-outline mt-6">Ver todos los artículos</a>
+			</div>
+		</section>
+	</main>
+
+	<script>
+		const normalizar = (texto: string | null): string =>
+			texto ? texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() : '';
+
+		const parsearLista = (raw: string | null): string[] => {
+			try {
+				const parsed: unknown = JSON.parse(raw || '[]');
+				return Array.isArray(parsed)
+					? parsed.filter((item): item is string => typeof item === 'string')
+					: [];
+			} catch {
+				return [];
+			}
+		};
+
 		const params = new URLSearchParams(window.location.search);
 		const categoriaFiltro = params.get('categoria');
 		const tagFiltro = params.get('tag');
+		const categoriaNorm = normalizar(categoriaFiltro);
+		const tagNorm = normalizar(tagFiltro);
 
-		if (!categoriaFiltro && !tagFiltro) return;
+		if (categoriaNorm || tagNorm) {
+			const filtroActivo = document.getElementById('filtro-activo');
+			const filtroNombre = document.getElementById('filtro-nombre');
+			const sinArticulos = document.getElementById('sin-articulos');
+			const items = document.querySelectorAll<HTMLElement>('.post-item');
 
-		const filtroActivo = document.getElementById('filtro-activo');
-		const filtroNombre = document.getElementById('filtro-nombre');
-		const sinArticulos = document.getElementById('sin-articulos');
-		const items = document.querySelectorAll('.post-item');
-
-		if (filtroActivo && filtroNombre) {
-			filtroActivo.classList.remove('hidden');
-			filtroNombre.textContent = categoriaFiltro ? `categoría "${categoriaFiltro}"` : `#${tagFiltro}`;
-		}
-
-		let visibles = 0;
-		items.forEach((item) => {
-			const cat = item.getAttribute('data-categoria') || '';
-			const cats = JSON.parse(item.getAttribute('data-categorias') || '[]');
-			const tags = JSON.parse(item.getAttribute('data-tags') || '[]');
-
-			let coincide = true;
-			if (categoriaFiltro) {
-				coincide = cat === categoriaFiltro || cats.includes(categoriaFiltro);
-			}
-			if (tagFiltro) {
-				coincide = coincide && tags.includes(tagFiltro);
+			if (filtroActivo && filtroNombre) {
+				const partes: string[] = [];
+				if (categoriaNorm && categoriaFiltro) partes.push(`categoría "${categoriaFiltro.trim()}"`);
+				if (tagNorm && tagFiltro) partes.push(`#${tagFiltro.trim()}`);
+				filtroActivo.classList.remove('hidden');
+				filtroActivo.classList.add('flex');
+				filtroNombre.textContent = partes.join(' · ');
 			}
 
-			// Cuando hay un filtro activo, mostramos todas las tarjetas en formato uniforme de cuadrícula
-			if (item.classList.contains('post-destacado-layout')) {
-				item.classList.remove('md:col-span-2', 'lg:col-span-3', 'md:flex-row');
-				const fig = item.querySelector('.post-figure');
-				const img = item.querySelector('.post-img');
-				const body = item.querySelector('.post-body');
-				const title = item.querySelector('.post-title');
-				if (fig) fig.classList.remove('md:w-1/2');
-				if (img) {
-					img.classList.remove('h-64', 'md:h-full');
-					img.classList.add('h-48');
+			let visibles = 0;
+			items.forEach((item) => {
+				const cat = normalizar(item.getAttribute('data-categoria'));
+				const cats = parsearLista(item.getAttribute('data-categorias')).map(normalizar);
+				const tags = parsearLista(item.getAttribute('data-tags')).map(normalizar);
+
+				let coincide = true;
+				if (categoriaNorm) {
+					coincide = cat === categoriaNorm || cats.includes(categoriaNorm);
 				}
-				if (body) body.classList.remove('md:w-1/2', 'justify-center');
-				if (title) {
-					title.classList.remove('text-3xl', 'md:text-4xl');
-					title.classList.add('text-xl', 'md:text-2xl');
+				if (tagNorm) {
+					coincide = coincide && tags.includes(tagNorm);
 				}
-			}
 
-			if (coincide) {
-				item.style.display = '';
-				visibles++;
-			} else {
-				item.style.display = 'none';
-			}
-		});
+				// Cuando hay un filtro activo, mostramos todas las tarjetas en formato uniforme de cuadrícula
+				if (item.classList.contains('post-destacado-layout')) {
+					item.classList.remove('md:col-span-2', 'lg:col-span-3', 'md:flex-row');
+					const fig = item.querySelector('.post-figure');
+					const img = item.querySelector('.post-img');
+					const body = item.querySelector('.post-body');
+					const title = item.querySelector('.post-title');
+					if (fig) fig.classList.remove('md:w-1/2');
+					if (img) {
+						img.classList.remove('h-64', 'md:h-full');
+						img.classList.add('h-48');
+					}
+					if (body) body.classList.remove('md:w-1/2', 'justify-center');
+					if (title) {
+						title.classList.remove('text-3xl', 'md:text-4xl');
+						title.classList.add('text-xl', 'md:text-2xl');
+					}
+				}
 
-		if (visibles === 0 && sinArticulos) {
-			sinArticulos.classList.remove('hidden');
+				if (coincide) {
+					item.style.display = '';
+					visibles++;
+				} else {
+					item.style.display = 'none';
+				}
+			});
+
+			if (items.length > 0 && visibles === 0 && sinArticulos) {
+				sinArticulos.classList.remove('hidden');
+			}
 		}
-	});
-</script>
+	</script>
+</Layout>

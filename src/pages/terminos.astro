@@ -1,40 +1,28 @@
 ---
+import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { SITE_TITLE } from '../consts';
+
+const entrada = await getEntry('terminos', 'terminos');
+const renderizado = entrada ? await render(entrada) : null;
+const Content = renderizado?.Content;
+
+const titulo = entrada?.data.titulo || 'Términos y Condiciones';
+const descripcion =
+	entrada?.data.descripcionSeo ||
+	`Términos de uso, políticas editoriales y propiedad intelectual de ${SITE_TITLE}.`;
+const ultimaActualizacion = entrada?.data.ultimaActualizacion || '';
 ---
-<Layout title={`Términos y Condiciones | ${SITE_TITLE}`} description="Términos de uso, políticas editoriales y propiedad intelectual de nuestro blog.">
-    <main class="container mx-auto px-4 py-12">
-        <article class="prose prose-base md:prose-lg max-w-4xl mx-auto bg-base-100 p-8 md:p-16 rounded-3xl shadow-xl border border-base-200">
-            <div class="text-center mb-10">
-                <h1 class="mb-2">Términos y Condiciones</h1>
-                <p class="text-sm opacity-60 mt-0">Última actualización: Noviembre 2026</p>
-            </div>
-            <h2>1. Información General</h2>
-            <p>
-                Bienvenido a <strong>{SITE_TITLE}</strong>. Los presentes Términos y Condiciones regulan el acceso, navegación y lectura de nuestro blog y sus publicaciones. Al acceder a esta plataforma, aceptas estar sujeto a estas políticas. Te recomendamos leerlas detenidamente.
-            </p>
-            <h2>2. Carácter Informativo del Contenido</h2>
-            <p>
-                Todos los artículos, guías, opiniones y tutoriales publicados en este blog tienen fines exclusivamente informativos, educativos y de divulgación sobre <strong>[Temática principal de tu blog]</strong>. El contenido se ofrece tal cual y no constituye asesoría profesional personalizada.
-            </p>
-            <h2>3. Uso y Citación de Artículos</h2>
-            <ul>
-                <li>Puedes compartir enlaces a nuestras publicaciones y citar fragmentos breves siempre que menciones a <strong>{SITE_TITLE}</strong> como fuente e incluyas un enlace directo al artículo original.</li>
-                <li>No está permitida la reproducción total ni la copia comercial de nuestros artículos sin autorización previa por escrito de <strong>[Nombre del autor o titular del blog]</strong>.</li>
-                <li>Nos reservamos el derecho de actualizar, editar o archivar cualquier artículo en cualquier momento sin previo aviso.</li>
-            </ul>
-            <h2>4. Enlaces Externos y Recomendaciones</h2>
-            <p>
-                Nuestras publicaciones pueden incluir enlaces a fuentes, herramientas o sitios web de terceros como referencia editorial. No tenemos control sobre el contenido ni las políticas de dichos sitios externos, por lo que no asumimos responsabilidad por ellos.
-            </p>
-            <h2>5. Propiedad Intelectual</h2>
-            <p>
-                Todo el contenido original de este sitio, incluyendo textos, artículos, gráficos, logotipos y fotografías, es propiedad de <strong>{SITE_TITLE}</strong> o de sus respectivos autores colaboradores, y está protegido por las leyes de propiedad intelectual aplicables en <strong>[Tu País o Jurisdicción]</strong>.
-            </p>
-            <div class="divider mt-12"></div>
-            <p class="text-sm opacity-70 text-center italic">
-                *Nota para la plantilla: Este es un texto de ejemplo. El propietario del blog debe sustituir los campos entre corchetes y adaptar esta información según las políticas legales o licencia (ej. Creative Commons) de su publicación.
-            </p>
-        </article>
-    </main>
+<Layout title={`${titulo} | ${SITE_TITLE}`} description={descripcion}>
+	<main id="contenido-principal" class="container mx-auto px-4 py-12">
+		<article class="prose prose-base md:prose-lg max-w-4xl mx-auto bg-base-100 p-8 md:p-16 rounded-3xl shadow-xl border border-base-200">
+			<div class="text-center mb-10">
+				<h1 class="mb-2">{titulo}</h1>
+				{ultimaActualizacion && (
+					<p class="text-sm opacity-60 mt-0">Última actualización: {ultimaActualizacion}</p>
+				)}
+			</div>
+			{Content && <Content />}
+		</article>
+	</main>
 </Layout>

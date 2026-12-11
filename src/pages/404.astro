@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { Icon } from 'astro-icon/components';
+import { SITE_TITLE } from '../consts';
+---
+<Layout
+	title={`Página no encontrada | ${SITE_TITLE}`}
+	description={`La página que buscas no existe o fue movida en ${SITE_TITLE}.`}
+	noindex={true}
+>
+	<main id="contenido-principal" class="container mx-auto px-4 py-20 max-w-3xl text-center">
+		<div class="bg-base-200/70 border border-base-300 rounded-3xl p-8 sm:p-14 shadow-xl">
+			<div class="w-20 h-20 bg-primary/15 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+				<Icon name="tabler:compass" class="w-11 h-11" aria-hidden="true" />
+			</div>
+			<p class="text-sm font-bold uppercase tracking-widest text-primary mb-2">Error 404</p>
+			<h1 class="text-4xl sm:text-5xl font-extrabold mb-4">Página no encontrada</h1>
+			<p class="text-base sm:text-lg text-base-content/75 max-w-xl mx-auto mb-8 leading-relaxed">
+				El enlace que seguiste pudo haber cambiado o ya no está disponible. Puedes volver al inicio o explorar nuestras publicaciones recientes.
+			</p>
+			<div class="flex flex-wrap justify-center gap-3">
+				<a href="/" class="btn btn-primary btn-lg gap-2">
+					<Icon name="tabler:home" class="w-5 h-5" aria-hidden="true" />
+					Ir al inicio
+				</a>
+				<a href="/blog" class="btn btn-outline btn-lg gap-2">
+					<Icon name="tabler:article" class="w-5 h-5" aria-hidden="true" />
+					Explorar el blog
+				</a>
+			</div>
+		</div>
+	</main>
+</Layout>

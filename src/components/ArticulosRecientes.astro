@@ -24,7 +24,7 @@ const articulosRecientes = (await getCollection('blog'))
 ---
 {articulosRecientes.length > 0 && (
 	<section class="py-4 my-8 relative max-w-7xl mx-auto px-4 md:px-8">
-<!-- Encabezado de la sección -->
+		<!-- Encabezado de la sección -->
 		<div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
 			<div>
 				<h2 class="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight">
@@ -44,40 +44,51 @@ const articulosRecientes = (await getCollection('blog'))
 				<Icon
 					name="tabler:arrow-right"
 					class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1"
+					aria-hidden="true"
 				/>
 			</a>
 		</div>
-<!-- Contenedor relativo para posicionar las flechas en escritorio -->
+		<!-- Contenedor relativo para posicionar las flechas en escritorio -->
 		<div class="relative group/carousel">
-<!-- Carrusel deslizable (Swipe en móvil / Drag y flechas en PC) -->
+			<!-- Carrusel deslizable (Swipe en móvil / Drag, teclado y flechas en PC) -->
 			<div
 				id="carrusel-articulos"
-				class="carousel w-full gap-6 scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar pt-2 pb-8 px-1"
+				role="region"
+				aria-roledescription="carrusel"
+				aria-label={titulo}
+				tabindex="0"
+				class="carousel w-full gap-6 motion-safe:scroll-smooth cursor-grab active:cursor-grabbing select-none overflow-x-auto no-scrollbar pt-2 pb-8 px-1 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
 			>
 				{articulosRecientes.map((post: CollectionEntry<'blog'>) => {
 					const imagenTarjeta = post.data.thumbnail ?? post.data.heroImage;
 					return (
-						<article class="carousel-item w-72 sm:w-80 md:w-96 flex-shrink-0 snap-start card bg-base-100 shadow-xl border border-base-200 overflow-hidden group transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col">
-<!-- Imagen con efecto zoom suave y etiquetas flotantes -->
+						<article class="carousel-item w-72 sm:w-80 md:w-96 shrink-0 snap-start card bg-base-100 shadow-xl border border-base-200 overflow-hidden group transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col">
+							<!-- Imagen con efecto zoom suave y etiquetas flotantes -->
 							<figure class="relative h-52 w-full bg-base-200 overflow-hidden">
-								<a href={`/blog/${post.id}/`} draggable="false" class="w-full h-full block">
+								<a
+									href={`/blog/${post.id}/`}
+									draggable="false"
+									aria-label={imagenTarjeta ? undefined : `Leer ${post.data.title}`}
+									class="w-full h-full block"
+								>
 									{imagenTarjeta ? (
 										<Image
 											src={imagenTarjeta}
 											alt={post.data.title}
 											width={600}
 											height={360}
+											loading="lazy"
 											draggable="false"
 											class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
 										/>
 									) : (
 										<div class="w-full h-full flex items-center justify-center text-base-content/30">
-											<Icon name="tabler:article" class="w-16 h-16 stroke-1" />
+											<Icon name="tabler:article" class="w-16 h-16 stroke-1" aria-hidden="true" />
 										</div>
 									)}
 								</a>
 
-<!-- Badges sobre la imagen -->
+								<!-- Badges sobre la imagen -->
 								<div class="absolute top-4 left-4 flex flex-wrap gap-2 pointer-events-none">
 									{post.data.categoria && (
 										<span class="badge badge-primary font-semibold shadow-md">
@@ -92,28 +103,28 @@ const articulosRecientes = (await getCollection('blog'))
 								</div>
 							</figure>
 
-<!-- Cuerpo de la tarjeta -->
+							<!-- Cuerpo de la tarjeta -->
 							<div class="card-body p-6 flex-1 flex flex-col justify-between">
 								<div>
 									<!-- Metadatos: Fecha y Tiempo de lectura -->
 									<div class="flex flex-wrap items-center gap-3 text-xs md:text-sm opacity-70 mb-3 font-medium">
 										<span class="flex items-center gap-1.5">
-											<Icon name="tabler:calendar" class="w-4 h-4 text-primary" />
+											<Icon name="tabler:calendar" class="w-4 h-4 text-primary" aria-hidden="true" />
 											<FormattedDate date={post.data.pubDate} />
 										</span>
 
 										{post.data.tiempoLectura && (
 											<>
-												<span>•</span>
+												<span aria-hidden="true">•</span>
 												<span class="flex items-center gap-1">
-													<Icon name="tabler:clock" class="w-4 h-4" />
+													<Icon name="tabler:clock" class="w-4 h-4" aria-hidden="true" />
 													{post.data.tiempoLectura} min
 												</span>
 											</>
 										)}
 									</div>
 
-<!-- Título del artículo -->
+									<!-- Título del artículo -->
 									<h3 class="card-title text-xl font-bold leading-snug mb-3 line-clamp-2">
 										<a
 											href={`/blog/${post.id}/`}
@@ -124,16 +135,16 @@ const articulosRecientes = (await getCollection('blog'))
 										</a>
 									</h3>
 
-<!-- Resumen -->
+									<!-- Resumen -->
 									<p class="opacity-75 text-sm line-clamp-3 leading-relaxed">
 										{post.data.description}
 									</p>
 								</div>
 
-<!-- Pie de la tarjeta: Autor y enlace -->
+								<!-- Pie de la tarjeta: Autor y enlace -->
 								<div class="pt-4 mt-6 border-t border-base-200 flex items-center justify-between">
 									<span class="text-xs md:text-sm font-semibold opacity-80 flex items-center gap-1.5">
-										<Icon name="tabler:user-edit" class="w-4 h-4 text-primary" />
+										<Icon name="tabler:user-edit" class="w-4 h-4 text-primary" aria-hidden="true" />
 										{post.data.author}
 									</span>
 
@@ -146,6 +157,7 @@ const articulosRecientes = (await getCollection('blog'))
 										<Icon
 											name="tabler:arrow-right"
 											class="w-4 h-4 transition-transform duration-300 group-hover/link:translate-x-1"
+											aria-hidden="true"
 										/>
 									</a>
 								</div>
@@ -154,22 +166,24 @@ const articulosRecientes = (await getCollection('blog'))
 					);
 				})}
 			</div>
-<!-- Flechas de navegación flotantes en escritorio -->
+			<!-- Flechas de navegación flotantes en escritorio -->
 			{articulosRecientes.length > 2 && (
 				<>
 					<button
+						type="button"
 						id="btn-prev-articulos"
-						class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/carousel:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
+						class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/carousel:opacity-100 focus-visible:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
 						aria-label="Artículo anterior"
 					>
-						<Icon name="tabler:arrow-left" class="w-5 h-5 text-base-content" />
+						<Icon name="tabler:arrow-left" class="w-5 h-5 text-base-content" aria-hidden="true" />
 					</button>
 					<button
+						type="button"
 						id="btn-next-articulos"
-						class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/carousel:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
+						class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-5 btn btn-circle btn-md bg-base-100 border border-base-300 shadow-xl opacity-0 group-hover/carousel:opacity-100 focus-visible:opacity-100 transition-all z-10 hidden md:flex hover:scale-110"
 						aria-label="Artículo siguiente"
 					>
-						<Icon name="tabler:arrow-right" class="w-5 h-5 text-base-content" />
+						<Icon name="tabler:arrow-right" class="w-5 h-5 text-base-content" aria-hidden="true" />
 					</button>
 				</>
 			)}
@@ -179,79 +193,119 @@ const articulosRecientes = (await getCollection('blog'))
 		<div class="mt-4 text-center md:hidden">
 			<a href="/blog" class="btn btn-outline btn-neutral w-full sm:w-auto gap-2">
 				Ver todo el blog
-				<Icon name="tabler:arrow-right" class="w-5 h-5" />
+				<Icon name="tabler:arrow-right" class="w-5 h-5" aria-hidden="true" />
 			</a>
 		</div>
 	</section>
 )}
 
-<script is:inline>
-	document.addEventListener('DOMContentLoaded', () => {
+<script>
+	function initCarruselArticulos() {
 		const sliderArticulos = document.getElementById('carrusel-articulos');
+		if (!sliderArticulos || sliderArticulos.dataset.initialized === 'true') return;
+		sliderArticulos.dataset.initialized = 'true';
+
 		const btnPrev = document.getElementById('btn-prev-articulos');
 		const btnNext = document.getElementById('btn-next-articulos');
+		const scrollAmount = 400;
 
-		if (sliderArticulos) {
-			const scrollAmount = 400;
+		const prefersReducedMotion = () =>
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-			if (btnPrev) {
-				btnPrev.addEventListener('click', () => {
-					sliderArticulos.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-				});
+		const isScrollable = () => sliderArticulos.scrollWidth - sliderArticulos.clientWidth > 2;
+
+		const syncTrackA11y = () => {
+			if (isScrollable()) {
+				sliderArticulos.setAttribute('tabindex', '0');
+				sliderArticulos.setAttribute('aria-roledescription', 'carrusel');
+			} else {
+				sliderArticulos.removeAttribute('tabindex');
+				sliderArticulos.removeAttribute('aria-roledescription');
 			}
+		};
 
-			if (btnNext) {
-				btnNext.addEventListener('click', () => {
-					sliderArticulos.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-				});
+		const desplazar = (delta: number) => {
+			sliderArticulos.scrollBy({
+				left: delta,
+				behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+			});
+		};
+
+		btnPrev?.addEventListener('click', () => desplazar(-scrollAmount));
+		btnNext?.addEventListener('click', () => desplazar(scrollAmount));
+
+		sliderArticulos.addEventListener('keydown', (event) => {
+			if (event.altKey || event.ctrlKey || event.metaKey || !isScrollable()) return;
+			if (event.key === 'ArrowLeft') {
+				event.preventDefault();
+				desplazar(-scrollAmount);
+			} else if (event.key === 'ArrowRight') {
+				event.preventDefault();
+				desplazar(scrollAmount);
 			}
+		});
 
-			// Lógica de arrastrar con el mouse en PC
-			let isDown = false;
-			let isDragging = false;
-			let startX;
-			let scrollLeft;
+		// Lógica de arrastrar con el mouse en PC
+		let isDown = false;
+		let isDragging = false;
+		let startX = 0;
+		let scrollLeft = 0;
 
-			sliderArticulos.addEventListener('mousedown', (e) => {
-				isDown = true;
-				isDragging = false;
-				startX = e.pageX - sliderArticulos.offsetLeft;
-				scrollLeft = sliderArticulos.scrollLeft;
-				sliderArticulos.style.scrollSnapType = 'none';
-			});
+		sliderArticulos.addEventListener('mousedown', (e) => {
+			if (e.button !== 0) return;
+			isDown = true;
+			isDragging = false;
+			startX = e.pageX - sliderArticulos.offsetLeft;
+			scrollLeft = sliderArticulos.scrollLeft;
+			sliderArticulos.style.scrollSnapType = 'none';
+			sliderArticulos.style.scrollBehavior = 'auto';
+		});
 
-			sliderArticulos.addEventListener('mouseleave', () => {
-				isDown = false;
-				sliderArticulos.style.scrollSnapType = '';
-			});
+		sliderArticulos.addEventListener('mouseleave', () => {
+			isDown = false;
+			isDragging = false;
+			sliderArticulos.style.scrollSnapType = '';
+			sliderArticulos.style.scrollBehavior = '';
+		});
 
-			sliderArticulos.addEventListener('mouseup', () => {
-				isDown = false;
-				sliderArticulos.style.scrollSnapType = '';
-			});
+		sliderArticulos.addEventListener('mouseup', () => {
+			isDown = false;
+			sliderArticulos.style.scrollSnapType = '';
+			sliderArticulos.style.scrollBehavior = '';
+		});
 
-			sliderArticulos.addEventListener('mousemove', (e) => {
-				if (!isDown) return;
-				const x = e.pageX - sliderArticulos.offsetLeft;
-				if (Math.abs(x - startX) > 5) {
-					isDragging = true;
+		sliderArticulos.addEventListener('mousemove', (e) => {
+			if (!isDown) return;
+			const x = e.pageX - sliderArticulos.offsetLeft;
+			if (Math.abs(x - startX) > 5) {
+				isDragging = true;
+			}
+			e.preventDefault();
+			const walk = (x - startX) * 1.5;
+			sliderArticulos.scrollLeft = scrollLeft - walk;
+		});
+
+		sliderArticulos.addEventListener(
+			'click',
+			(e) => {
+				if (isDragging) {
+					e.preventDefault();
+					e.stopPropagation();
+					isDragging = false;
 				}
-				e.preventDefault();
-				const walk = (x - startX) * 1.5;
-				sliderArticulos.scrollLeft = scrollLeft - walk;
-			});
+			},
+			true
+		);
 
-			sliderArticulos.addEventListener(
-				'click',
-				(e) => {
-					if (isDragging) {
-						e.preventDefault();
-						e.stopPropagation();
-						isDragging = false;
-					}
-				},
-				true
-			);
+		syncTrackA11y();
+		if (typeof ResizeObserver !== 'undefined') {
+			const resizeObserver = new ResizeObserver(syncTrackA11y);
+			resizeObserver.observe(sliderArticulos);
+		} else {
+			window.addEventListener('resize', syncTrackA11y, { passive: true });
 		}
-	});
+	}
+
+	initCarruselArticulos();
+	document.addEventListener('astro:page-load', initCarruselArticulos);
 </script>
