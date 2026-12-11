@@ -113,3 +113,4 @@ El enlace de GitHub en el pie de página ahora se administra directamente desde 
 - Creado y mantenido por **[Proyectos Axioma](https://github.com/Proyectos-axioma/Axioma-Stoa)**.
 - Construido inicialmente a partir de la plantilla oficial **[Astro Starter Kit: Blog](https://github.com/withastro/astro/tree/main/examples/blog)** (bajo licencia MIT) y mejorado con integración de WhatsApp, Keystatic CMS (MDX), Tailwind CSS v4, DaisyUI v5 y prácticas de seguridad y accesibilidad.
 - El diseño original de la plantilla base de Astro estuvo inspirado en **[Bear Blog](https://github.com/HermanMartinus/bearblog/)** de [Herman Martinus](https://herman.bearblog.dev).
+- Se usaron herramientas de IA para el desarrollo (Gemini 3.1 Pro, Gemini 4 Argon y Gemini 4 Neon).
